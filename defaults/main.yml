@@ -18,38 +18,54 @@ openvox_conf_file: "/etc/puppetlabs/puppet/puppet.conf"
 openvox_server_certname: "puppet"
 openvox_environment: "production"
 
-# Supported Ubuntu releases for OpenVox Server 9
-openvox_supported_releases:
+# Supported platforms for OpenVox Server 9
+openvox_supported_ubuntu_releases:
   - jammy
   - noble
   - resolute
+openvox_supported_el_major_versions:
+  - "8"
+  - "9"
+  - "10"
 
-# OpenVox APT repository
-openvox_repository_url: "https://apt.voxpupuli.org"
-# The release package configures the APT repository and signing key.
-openvox_release_package_url: >-
-  {{ openvox_repository_url }}/openvox{{ openvox_version }}-release-{{
+# OpenVox repositories
+openvox_apt_repository_url: "https://apt.voxpupuli.org"
+openvox_yum_repository_url: "https://yum.voxpupuli.org"
+
+# Repository release packages
+openvox_apt_release_package_url: >-
+  {{ openvox_apt_repository_url }}/openvox{{ openvox_version }}-release-{{
   ansible_distribution | lower }}{{ ansible_distribution_version }}.deb
-
-# Repository package downloaded locally
+openvox_yum_release_package_url: >-
+  {{ openvox_yum_repository_url }}/openvox{{ openvox_version }}-release-el-{{
+  ansible_distribution_major_version }}.noarch.rpm
 openvox_release_package_path: >-
-  /tmp/openvox{{ openvox_version }}-release-{{ ansible_distribution | lower }}{{ ansible_distribution_version }}.deb
+  /tmp/openvox{{ openvox_version }}-release-{{ ansible_distribution | lower }}{{
+  ansible_distribution_version }}
 
 # Whether to manage the OpenVox repository
 openvox_manage_repository: true
-# Whether to run apt update after installing the repository package
 openvox_apt_update: true
+openvox_dnf_update: true
 
 # OpenVox Server 9 requires Java 21 or 25.
-# Java 21 is the default for compatibility across supported Ubuntu releases.
-openvox_java_package_name: "openjdk-21-jre-headless"
+# Package names differ between Debian and RedHat families.
+openvox_java_package_names:
+  Debian: "openjdk-21-jre-headless"
+  RedHat: "java-21-openjdk-headless"
+# Set this variable to override the package selected for the detected OS family.
+openvox_java_package_name: ""
+
+# Distribution-specific environment file used for JVM options.
+openvox_server_env_files:
+  Debian: "/etc/default/puppetserver"
+  RedHat: "/etc/sysconfig/puppetserver"
+openvox_server_env_file: ""
 
 # OpenVox Server JVM configuration.
 # Empty by default so package defaults are preserved unless explicitly overridden.
 openvox_server_java_min_heap: ""
 openvox_server_java_max_heap: ""
-
-# Additional JVM arguments.
 openvox_server_java_extra_args: []
 
 # Create /usr/local/bin/puppet -> /opt/puppetlabs/bin/puppet
