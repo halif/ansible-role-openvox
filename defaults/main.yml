@@ -72,3 +72,11 @@ openvox_server_java_extra_args: []
 openvox_manage_command_symlink: true
 openvox_command_symlink: "/usr/local/bin/puppet"
 openvox_command_path: "/opt/puppetlabs/bin/puppet"
+
+# OpenVox YUM repository GPG key
+openvox_yum_repository_gpg_key_url: >-
+  https://yum.voxpupuli.org/GPG-KEY-openvox.pub
+
+# Optional GPG key fingerprint validation.
+# Leave empty to trust the key downloaded from the repository URL.
+openvox_yum_repository_gpg_key_fingerprint: ""

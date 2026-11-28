@@ -6,10 +6,17 @@
     state: present
     update_cache: "{{ openvox_dnf_update | bool }}"
 
+- name: Import OpenVox repository GPG key
+  ansible.builtin.rpm_key:
+    key: "{{ openvox_yum_repository_url }}/GPG-KEY-openvox.pub"
+    state: present
+    validate_certs: true
+
 - name: Install OpenVox YUM repository package
   ansible.builtin.dnf:
     name: "{{ openvox_yum_release_package_url }}"
     state: present
+    disable_gpg_check: false
 
 - name: Update DNF cache after configuring OpenVox repository
   ansible.builtin.dnf:
