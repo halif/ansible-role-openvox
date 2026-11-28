@@ -1,19 +1,31 @@
 # Ansible Role: OpenVox Server
 
-An Ansible role for installing and configuring OpenVox Server 9 on supported Ubuntu systems.
+An Ansible role for installing and configuring OpenVox Server 9 on supported Linux systems.
 
 The role follows the structure and conventions of [`halif/ansible-role-puppet`](https://github.com/halif/ansible-role-puppet), adapted for OpenVox package names, repositories and configuration.
+
+The role supports Ubuntu and Rocky Linux, using APT and DNF package managers respectively.
 
 ## Requirements
 
 - Ansible >= 2.14
 - Ubuntu 22.04 (Jammy)
-- Ubuntu 24.04 (Noble) — tested with Molecule
+- Ubuntu 24.04 (Noble)
 - Ubuntu 26.04 (Resolute)
+- Rocky Linux 9
 
-OpenVox Server 9 requires Java 21 or Java 25. The role installs the Java 21 headless runtime by default.
+### Tested platforms
 
-Molecule integration tests currently run on Ubuntu 24.04.
+The following platforms are covered by Molecule integration tests in GitHub Actions:
+
+| Operating system | Version | Package manager | Status |
+|---|---|---|---|
+| Ubuntu | 24.04 | APT | Tested |
+| Rocky Linux | 9 | DNF | Tested |
+
+Other listed Ubuntu releases are supported by the role but are not currently included in the Molecule test matrix.
+
+OpenVox Server 9 requires Java 21 or Java 25. The role installs the Java 21 headless runtime by default, using the appropriate package for the target operating system.
 
 ## Role variables
 
@@ -43,7 +55,7 @@ This role configures OpenVox Server only. It does not configure managed agent no
 
 The `server` setting must be configured explicitly on every managed agent.
 
-### Repository
+### APT repository (Ubuntu)
 
 ```yaml
 openvox_manage_repository: true
@@ -53,13 +65,33 @@ openvox_repository_url: "https://apt.voxpupuli.org"
 
 The role downloads and installs the matching `openvox9-release-ubuntu<version>.deb` package.
 
-That release package configures the OpenVox APT repository and its signing key.
+The release package configures the OpenVox APT repository and its signing key.
+
+### DNF repository (Rocky Linux)
+
+```yaml
+openvox_manage_repository: true
+openvox_dnf_update: true
+openvox_yum_repository_url: "https://yum.voxpupuli.org"
+```
+
+The role downloads and installs the matching OpenVox EL release RPM package.
+
+Before installing the repository package, the role imports the official OpenVox GPG public key from the repository:
+
+```text
+https://yum.voxpupuli.org/GPG-KEY-openvox.pub
+```
+
+The GPG key is imported automatically using Ansible's `rpm_key` module.
+
+RPM signature verification remains enabled during package installation.
+
+No GPG fingerprint is hardcoded in the role defaults.
 
 ### Java and JVM memory
 
 ```yaml
-openvox_java_package_name: "openjdk-21-jre-headless"
-
 openvox_server_java_min_heap: ""
 openvox_server_java_max_heap: ""
 openvox_server_java_extra_args: []
@@ -74,7 +106,12 @@ openvox_server_java_max_heap: "1024m"
 
 Additional JVM arguments can be supplied as a list.
 
-When JVM overrides are configured, the role manages the `JAVA_ARGS` variable in `/etc/default/puppetserver`.
+When JVM overrides are configured, the role manages the `JAVA_ARGS` variable in the package-specific configuration file:
+
+| Operating system | JVM configuration file |
+|---|---|
+| Ubuntu | `/etc/default/puppetserver` |
+| Rocky Linux | `/etc/sysconfig/puppetserver` |
 
 Other package-managed settings are left unchanged.
 
@@ -98,7 +135,7 @@ openvox_manage_command_symlink: false
 
 ## Example Playbook
 
-The following example assumes that the role is installed from Ansible Galaxy.
+The following example assumes that the role is available in the Ansible roles path.
 
 ```yaml
 ---
@@ -107,7 +144,7 @@ The following example assumes that the role is installed from Ansible Galaxy.
   become: true
 
   roles:
-    - role: halif.openvox_server
+    - role: openvox_server
       vars:
         openvox_server_certname: "puppet.example.org"
         openvox_environment: "production"
@@ -117,16 +154,22 @@ The following example assumes that the role is installed from Ansible Galaxy.
 
 ## What the role does
 
-1. Validates the target Ubuntu release.
-2. Installs the required APT packages.
-3. Configures the official OpenVox APT repository using its release package.
-4. Installs the Java runtime.
-5. Installs OpenVox Server. The `openvox-agent` package is installed as a package dependency.
-6. Creates the OpenVox command symlink, if enabled.
-7. Ensures the OpenVox configuration directory exists.
-8. Configures `/etc/puppetlabs/puppet/puppet.conf`.
-9. Optionally configures OpenVox Server JVM arguments.
-10. Enables and starts the `puppetserver` systemd service.
+The role performs the following operations:
+
+1. Validates the target operating system and supported release.
+2. Installs the required system packages.
+3. Configures the appropriate OpenVox package repository:
+    - APT repository on Ubuntu.
+    - DNF repository on Rocky Linux.
+4. Imports the official OpenVox GPG key on RPM-based systems.
+5. Updates the package manager cache.
+6. Installs the Java runtime.
+7. Installs OpenVox Server. The `openvox-agent` package is installed as a package dependency.
+8. Creates the OpenVox command symlink, if enabled.
+9. Ensures the OpenVox configuration directory exists.
+10. Configures `/etc/puppetlabs/puppet/puppet.conf`.
+11. Optionally configures OpenVox Server JVM arguments.
+12. Enables and starts the `puppetserver` systemd service.
 
 ## OpenVox configuration
 
@@ -147,6 +190,12 @@ ssldir = /etc/puppetlabs/puppet/ssl
 ```
 
 The `certname` and `environment` values can be customized using role variables.
+
+OpenVox Server uses the same configuration directory on both supported operating system families:
+
+```text
+/etc/puppetlabs/puppet/
+```
 
 OpenVox Server listens on TCP port `8140` by default.
 
@@ -170,32 +219,62 @@ This role does not automatically purge legacy Puppet packages or perform a compl
 
 ## Testing
 
-Molecule is used for integration testing with Docker and Ubuntu 24.04.
+Molecule is used for integration testing with Docker.
 
-The Molecule scenario verifies:
+The CI pipeline runs independent Molecule scenarios for Ubuntu and Rocky Linux.
 
-- OpenVox Server package installation.
-- OpenVox Agent package dependency.
-- Systemd service enablement and active state.
-- Availability of TCP port `8140`.
+### Test matrix
 
-The CI pipeline runs:
+| Job | Operating system | Docker image | Scenario |
+|---|---|---|---|
+| Molecule / Ubuntu 24.04 | Ubuntu 24.04 | Ubuntu 24.04 | `default` |
+| Molecule / Rocky Linux 9 | Rocky Linux 9 | Rocky Linux 9 | `rocky` |
+
+Each platform is tested in a separate GitHub Actions job.
+
+### CI pipeline
+
+The GitHub Actions workflow performs the following checks:
+
+**Lint job**
 
 - `yamllint`
 - `ansible-lint`
-- Molecule syntax checks.
-- Molecule Docker container creation.
-- Molecule converge.
-- Molecule verify.
-- Molecule destroy.
 
-### Local linting
+**Molecule / Ubuntu 24.04 job**
 
-Install the required tools:
+- Molecule dependency installation.
+- Molecule syntax validation.
+- Docker image build and container creation.
+- OpenVox Server installation and configuration.
+- Service and port verification.
+- Container cleanup.
+
+**Molecule / Rocky Linux 9 job**
+
+- Molecule dependency installation.
+- Molecule syntax validation.
+- Docker image build and container creation.
+- OpenVox Server installation and configuration using DNF.
+- GPG repository key import and RPM package installation.
+- Service and port verification.
+- Container cleanup.
+
+Both Molecule scenarios use Docker containers with systemd enabled.
+
+### Local testing
+
+Install the required Python packages:
 
 ```bash
 python -m pip install --upgrade pip
-pip install ansible-core ansible-lint yamllint
+pip install ansible-core molecule "molecule-plugins[docker]" ansible-lint yamllint
+```
+
+Install the required Ansible collection:
+
+```bash
+ansible-galaxy collection install community.docker
 ```
 
 Run YAML linting:
@@ -210,10 +289,16 @@ Run Ansible linting:
 ansible-lint -c .config/ansible-lint.yml .
 ```
 
-Run Molecule tests:
+Run Ubuntu Molecule tests:
 
 ```bash
-molecule test
+molecule test -s default
+```
+
+Run Rocky Linux Molecule tests:
+
+```bash
+molecule test -s rocky
 ```
 
 ## License
