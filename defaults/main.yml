@@ -28,7 +28,8 @@ openvox_supported_releases:
 openvox_repository_url: "https://apt.voxpupuli.org"
 # The release package configures the APT repository and signing key.
 openvox_release_package_url: >-
-  {{ openvox_repository_url }}/openvox{{ openvox_version }}-release-{{ ansible_distribution | lower }}{{ ansible_distribution_version }}.deb
+  {{ openvox_repository_url }}/openvox{{ openvox_version }}-release-{{
+  ansible_distribution | lower }}{{ ansible_distribution_version }}.deb
 
 # Repository package downloaded locally
 openvox_release_package_path: >-
