@@ -1,5 +1,13 @@
 # Ansible Role: OpenVox Server
 
+[![CI](https://github.com/halif/ansible-role-openvox/actions/workflows/ci.yml/badge.svg)](https://github.com/halif/ansible-role-openvox/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/halif/ansible-role-openvox)](LICENSE)
+![Ansible](https://img.shields.io/badge/Ansible-%E2%89%A5%202.14-EE0000?logo=ansible&logoColor=white)
+![OpenVox](https://img.shields.io/badge/OpenVox-9.x-6A4C93)
+
+![Ubuntu](https://img.shields.io/badge/Ubuntu-24.04%20tested-E95420?logo=ubuntu&logoColor=white)
+![Rocky Linux](https://img.shields.io/badge/Rocky%20Linux-9%20tested-10B981?logo=rockylinux&logoColor=white)
+
 An Ansible role for installing and configuring OpenVox Server 9 on supported Linux systems.
 
 The role follows the structure and conventions of [`halif/ansible-role-puppet`](https://github.com/halif/ansible-role-puppet), adapted for OpenVox package names, repositories and configuration.
