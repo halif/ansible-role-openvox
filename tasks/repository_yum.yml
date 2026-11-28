@@ -1,0 +1,17 @@
+---
+- name: Install required YUM packages
+  ansible.builtin.dnf:
+    name:
+      - ca-certificates
+    state: present
+    update_cache: "{{ openvox_dnf_update | bool }}"
+
+- name: Install OpenVox YUM repository package
+  ansible.builtin.dnf:
+    name: "{{ openvox_yum_release_package_url }}"
+    state: present
+
+- name: Update DNF cache after configuring OpenVox repository
+  ansible.builtin.dnf:
+    update_cache: true
+  when: openvox_dnf_update | bool

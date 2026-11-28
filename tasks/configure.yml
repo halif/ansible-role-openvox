@@ -19,7 +19,8 @@
 
 - name: Configure OpenVox Server JVM
   ansible.builtin.lineinfile:
-    path: /etc/default/puppetserver
+    path: "{{ openvox_server_env_file | default(
+      openvox_server_env_files[ansible_os_family], true) }}"
     regexp: '^JAVA_ARGS='
     line: >-
       JAVA_ARGS="{% if openvox_server_java_min_heap %}

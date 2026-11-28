@@ -1,0 +1,24 @@
+---
+- name: Install required APT packages
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - gnupg
+    state: present
+    update_cache: true
+
+- name: Download OpenVox APT repository package
+  ansible.builtin.get_url:
+    url: "{{ openvox_apt_release_package_url }}"
+    dest: "{{ openvox_release_package_path }}.deb"
+    mode: "0644"
+
+- name: Install OpenVox APT repository package
+  ansible.builtin.apt:
+    deb: "{{ openvox_release_package_path }}.deb"
+    state: present
+
+- name: Update APT cache after configuring OpenVox repository
+  ansible.builtin.apt:
+    update_cache: true
+  when: openvox_apt_update | bool
