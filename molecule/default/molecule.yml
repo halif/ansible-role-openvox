@@ -1,0 +1,23 @@
+---
+dependency:
+  name: galaxy
+
+driver:
+  name: docker
+
+platforms:
+  - name: openvox-server
+    image: "molecule-openvox-ubuntu2404"
+    dockerfile: Dockerfile
+    pre_build_image: false
+    privileged: true
+    command: "/lib/systemd/systemd"
+
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      interpreter_python: auto_silent
+
+verifier:
+  name: ansible
