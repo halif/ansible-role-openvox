@@ -1,11 +1,13 @@
 ---
 - name: Install Java runtime
-  ansible.builtin.apt:
-    name: "{{ openvox_java_package_name }}"
+  ansible.builtin.package:
+    name: >-
+      {{ openvox_java_package_name | default(
+      openvox_java_package_names[ansible_os_family], true) }}
     state: present
 
 - name: Install OpenVox Server
-  ansible.builtin.apt:
+  ansible.builtin.package:
     name: "{{ openvox_server_package_name }}"
     state: present
 

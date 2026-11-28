@@ -1,13 +1,15 @@
 ---
 dependency:
   name: galaxy
+  options:
+    requirements-file: requirements.yml
 
 driver:
   name: docker
 
 platforms:
-  - name: openvox-server
-    image: "molecule-openvox-ubuntu2404"
+  - name: openvox-server-ubuntu
+    image: "molecule-openvox-ubuntu2404:latest"
     dockerfile: Dockerfile
     pre_build_image: false
     privileged: true
@@ -21,3 +23,13 @@ provisioner:
 
 verifier:
   name: ansible
+
+scenario:
+  test_sequence:
+    - dependency
+    - destroy
+    - syntax
+    - create
+    - converge
+    - verify
+    - destroy

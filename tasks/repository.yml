@@ -2,34 +2,21 @@
 - name: Validate operating system
   ansible.builtin.assert:
     that:
-      - ansible_distribution == "Ubuntu"
-      - ansible_distribution_release in openvox_supported_releases
+      - >-
+        (ansible_distribution == "Ubuntu" and
+        ansible_distribution_release in openvox_supported_ubuntu_releases) or
+        (ansible_os_family == "RedHat" and
+        ansible_distribution_major_version in openvox_supported_el_major_versions)
     fail_msg: >-
-      Unsupported operating system:
-      {{ ansible_distribution }} {{ ansible_distribution_release }}.
-      Supported Ubuntu releases for OpenVox Server {{ openvox_version }}:
-      {{ openvox_supported_releases | join(', ') }}.
+      Unsupported operating system: {{ ansible_distribution }}
+      {{ ansible_distribution_version }}.
+      Supported platforms are Ubuntu {{ openvox_supported_ubuntu_releases | join(', ') }}
+      and Enterprise Linux {{ openvox_supported_el_major_versions | join(', ') }}.
 
-- name: Install required APT packages
-  ansible.builtin.apt:
-    name:
-      - ca-certificates
-      - gnupg
-    state: present
-    update_cache: true
+- name: Configure OpenVox APT repository
+  ansible.builtin.import_tasks: repository_apt.yml
+  when: ansible_os_family == "Debian"
 
-- name: Download OpenVox repository package
-  ansible.builtin.get_url:
-    url: "{{ openvox_release_package_url }}"
-    dest: "{{ openvox_release_package_path }}"
-    mode: "0644"
-
-- name: Install OpenVox repository package
-  ansible.builtin.apt:
-    deb: "{{ openvox_release_package_path }}"
-    state: present
-
-- name: Update APT cache after configuring OpenVox repository
-  ansible.builtin.apt:
-    update_cache: true
-  when: openvox_apt_update | bool
+- name: Configure OpenVox YUM repository
+  ansible.builtin.import_tasks: repository_yum.yml
+  when: ansible_os_family == "RedHat"

@@ -1,0 +1,38 @@
+---
+dependency:
+  name: galaxy
+  options:
+    requirements-file: requirements.yml
+
+driver:
+  name: docker
+
+platforms:
+  - name: openvox-server-rocky9
+    image: "molecule-openvox-rocky9:latest"
+    dockerfile: Dockerfile
+    pre_build_image: false
+    privileged: true
+    command: "/usr/sbin/init"
+    cgroupns_mode: host
+    volumes:
+      - "/sys/fs/cgroup:/sys/fs/cgroup:rw"
+
+provisioner:
+  name: ansible
+  config_options:
+    defaults:
+      interpreter_python: auto_silent
+
+verifier:
+  name: ansible
+
+scenario:
+  test_sequence:
+    - dependency
+    - destroy
+    - syntax
+    - create
+    - converge
+    - verify
+    - destroy
