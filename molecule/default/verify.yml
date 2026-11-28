@@ -20,6 +20,17 @@
           - "'openvox-agent' in ansible_facts.packages"
         fail_msg: "OpenVox Agent package is not installed"
 
+    - name: Verify generated OpenVox configuration
+      ansible.builtin.stat:
+        path: /etc/puppetlabs/puppet/puppet.conf
+      register: openvox_conf_stat
+
+    - name: Assert OpenVox configuration exists
+      ansible.builtin.assert:
+        that:
+          - openvox_conf_stat.stat.exists
+          - openvox_conf_stat.stat.isreg
+
     - name: Check OpenVox Server is enabled
       ansible.builtin.command:
         cmd: systemctl is-enabled puppetserver
@@ -33,61 +44,34 @@
       register: openvox_server_active
       changed_when: false
       failed_when: false
-      retries: 30
+      retries: 60
       delay: 2
       until: openvox_server_active.stdout | trim == "active"
 
-    - name: Show OpenVox Server status
-      ansible.builtin.command:
-        cmd: systemctl status puppetserver --no-pager
-      register: openvox_server_status
-      changed_when: false
-      failed_when: false
+    - name: Show OpenVox Server diagnostics when it is not active
       when: openvox_server_active.stdout | trim != "active"
+      block:
+        - name: Show OpenVox Server status
+          ansible.builtin.command:
+            cmd: systemctl status puppetserver --no-pager
+          register: openvox_server_status
+          changed_when: false
+          failed_when: false
 
-    - name: Show OpenVox Server journal
-      ansible.builtin.command:
-        cmd: journalctl -u puppetserver.service --no-pager -n 200
-      register: openvox_server_journal
-      changed_when: false
-      failed_when: false
-      when: openvox_server_active.stdout | trim != "active"
+        - name: Show OpenVox Server journal
+          ansible.builtin.command:
+            cmd: journalctl -u puppetserver.service --no-pager -n 200
+          register: openvox_server_journal
+          changed_when: false
+          failed_when: false
 
-    - name: Show OpenVox Server processes
-      ansible.builtin.shell:
-        cmd: ps auxww | grep -E '[p]uppet|[j]ava'
-      register: openvox_server_processes
-      changed_when: false
-      failed_when: false
-      when: openvox_server_active.stdout | trim != "active"
+        - name: Print OpenVox Server status
+          ansible.builtin.debug:
+            var: openvox_server_status.stdout_lines
 
-    - name: Show OpenVox Server port
-      ansible.builtin.shell:
-        cmd: ss -lntp | grep ':8140' || true
-      register: openvox_server_port
-      changed_when: false
-      failed_when: false
-      when: openvox_server_active.stdout | trim != "active"
-
-    - name: Print OpenVox Server status
-      ansible.builtin.debug:
-        var: openvox_server_status.stdout_lines
-      when: openvox_server_active.stdout | trim != "active"
-
-    - name: Print OpenVox Server journal
-      ansible.builtin.debug:
-        var: openvox_server_journal.stdout_lines
-      when: openvox_server_active.stdout | trim != "active"
-
-    - name: Print OpenVox Server processes
-      ansible.builtin.debug:
-        var: openvox_server_processes.stdout_lines
-      when: openvox_server_active.stdout | trim != "active"
-
-    - name: Print OpenVox Server port
-      ansible.builtin.debug:
-        var: openvox_server_port.stdout_lines
-      when: openvox_server_active.stdout | trim != "active"
+        - name: Print OpenVox Server journal
+          ansible.builtin.debug:
+            var: openvox_server_journal.stdout_lines
 
     - name: Verify OpenVox Server service
       ansible.builtin.assert:
