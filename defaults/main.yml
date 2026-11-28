@@ -1,0 +1,57 @@
+---
+# OpenVox major version
+openvox_version: "9"
+
+# OpenVox packages
+openvox_server_package_name: "openvox-server"
+
+# OpenVox service
+openvox_server_service_name: "puppetserver"
+
+# OpenVox configuration
+openvox_conf_dir: "/etc/puppetlabs/puppet"
+openvox_conf_file: "/etc/puppetlabs/puppet/puppet.conf"
+
+# OpenVox Server identity
+# This name must resolve to the OpenVox Server from managed agents
+# and must be present in the server certificate.
+openvox_server_certname: "puppet"
+openvox_environment: "production"
+
+# Supported Ubuntu releases for OpenVox Server 9
+openvox_supported_releases:
+  - jammy
+  - noble
+  - resolute
+
+# OpenVox APT repository
+openvox_repository_url: "https://apt.voxpupuli.org"
+# The release package configures the APT repository and signing key.
+openvox_release_package_url: >-
+  {{ openvox_repository_url }}/openvox{{ openvox_version }}-release-{{ ansible_distribution | lower }}{{ ansible_distribution_version }}.deb
+
+# Repository package downloaded locally
+openvox_release_package_path: >-
+  /tmp/openvox{{ openvox_version }}-release-{{ ansible_distribution | lower }}{{ ansible_distribution_version }}.deb
+
+# Whether to manage the OpenVox repository
+openvox_manage_repository: true
+# Whether to run apt update after installing the repository package
+openvox_apt_update: true
+
+# OpenVox Server 9 requires Java 21 or 25.
+# Java 21 is the default for compatibility across supported Ubuntu releases.
+openvox_java_package_name: "openjdk-21-jre-headless"
+
+# OpenVox Server JVM configuration.
+# Empty by default so package defaults are preserved unless explicitly overridden.
+openvox_server_java_min_heap: ""
+openvox_server_java_max_heap: ""
+
+# Additional JVM arguments.
+openvox_server_java_extra_args: []
+
+# Create /usr/local/bin/puppet -> /opt/puppetlabs/bin/puppet
+openvox_manage_command_symlink: true
+openvox_command_symlink: "/usr/local/bin/puppet"
+openvox_command_path: "/opt/puppetlabs/bin/puppet"

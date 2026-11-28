@@ -1,0 +1,30 @@
+---
+galaxy_info:
+  role_name: openvox_server
+  namespace: halif
+
+  author: halif
+  description: >-
+    Install and configure OpenVox Server 9 on supported Ubuntu systems.
+  company: ""
+
+  license: MIT
+
+  min_ansible_version: "2.14"
+
+  platforms:
+    - name: Ubuntu
+      versions:
+        - jammy
+        - noble
+        - resolute
+
+  galaxy_tags:
+    - openvox
+    - openvoxserver
+    - configuration
+    - system
+    - linux
+    - ubuntu
+
+dependencies: []
