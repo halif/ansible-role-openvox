@@ -1,0 +1,37 @@
+---
+- name: Ensure OpenVox configuration directory exists
+  ansible.builtin.file:
+    path: "{{ openvox_conf_dir }}"
+    state: directory
+    owner: puppet
+    group: puppet
+    mode: "0755"
+
+- name: Configure OpenVox Server puppet.conf
+  ansible.builtin.template:
+    src: puppet.conf.j2
+    dest: "{{ openvox_conf_file }}"
+    owner: puppet
+    group: puppet
+    mode: "0644"
+  notify:
+    - Restart OpenVox Server
+
+- name: Configure OpenVox Server JVM
+  ansible.builtin.lineinfile:
+    path: /etc/default/puppetserver
+    regexp: '^JAVA_ARGS='
+    line: >-
+      JAVA_ARGS="{% if openvox_server_java_min_heap %}
+      -Xms{{ openvox_server_java_min_heap }}
+      {% endif %}{% if openvox_server_java_max_heap %}
+      -Xmx{{ openvox_server_java_max_heap }}
+      {% endif %}{% for arg in openvox_server_java_extra_args %}
+      {{ arg }}{% if not loop.last %} {% endif %}{% endfor %}"
+    state: present
+  when:
+    - openvox_server_java_min_heap | length > 0
+      or openvox_server_java_max_heap | length > 0
+      or openvox_server_java_extra_args | length > 0
+  notify:
+    - Restart OpenVox Server

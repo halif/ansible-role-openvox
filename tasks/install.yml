@@ -1,0 +1,19 @@
+---
+- name: Install Java runtime
+  ansible.builtin.apt:
+    name: "{{ openvox_java_package_name }}"
+    state: present
+
+- name: Install OpenVox Server
+  ansible.builtin.apt:
+    name: "{{ openvox_server_package_name }}"
+    state: present
+
+# openvox-server depends on openvox-agent, so a separate agent package task
+# is intentionally not required.
+- name: Create OpenVox command symlink
+  ansible.builtin.file:
+    src: "{{ openvox_command_path }}"
+    dest: "{{ openvox_command_symlink }}"
+    state: link
+  when: openvox_manage_command_symlink | bool

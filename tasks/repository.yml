@@ -1,0 +1,35 @@
+---
+- name: Validate operating system
+  ansible.builtin.assert:
+    that:
+      - ansible_distribution == "Ubuntu"
+      - ansible_distribution_release in openvox_supported_releases
+    fail_msg: >-
+      Unsupported operating system:
+      {{ ansible_distribution }} {{ ansible_distribution_release }}.
+      Supported Ubuntu releases for OpenVox Server {{ openvox_version }}:
+      {{ openvox_supported_releases | join(', ') }}.
+
+- name: Install required APT packages
+  ansible.builtin.apt:
+    name:
+      - ca-certificates
+      - gnupg
+    state: present
+    update_cache: true
+
+- name: Download OpenVox repository package
+  ansible.builtin.get_url:
+    url: "{{ openvox_release_package_url }}"
+    dest: "{{ openvox_release_package_path }}"
+    mode: "0644"
+
+- name: Install OpenVox repository package
+  ansible.builtin.apt:
+    deb: "{{ openvox_release_package_path }}"
+    state: present
+
+- name: Update APT cache after configuring OpenVox repository
+  ansible.builtin.apt:
+    update_cache: true
+  when: openvox_apt_update | bool

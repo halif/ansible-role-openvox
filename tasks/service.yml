@@ -1,0 +1,7 @@
+---
+- name: Ensure OpenVox Server is enabled and running
+  ansible.builtin.systemd:
+    name: "{{ openvox_server_service_name }}"
+    enabled: true
+    state: started
+    daemon_reload: true

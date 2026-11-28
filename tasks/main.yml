@@ -1,0 +1,13 @@
+---
+- name: Configure OpenVox repository
+  ansible.builtin.import_tasks: repository.yml
+  when: openvox_manage_repository | bool
+
+- name: Install OpenVox Server
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure OpenVox Server
+  ansible.builtin.import_tasks: configure.yml
+
+- name: Configure OpenVox Server service
+  ansible.builtin.import_tasks: service.yml
