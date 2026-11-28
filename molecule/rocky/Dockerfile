@@ -2,12 +2,12 @@ FROM rockylinux/rockylinux:9
 
 ENV container=docker
 
-# Install packages required by Ansible
+# Install packages required by Ansible and systemd
 RUN dnf -y install \
+        systemd \
         python3 \
         sudo \
         ca-certificates \
-        curl \
     && dnf clean all \
     && rm -rf /var/cache/dnf
 
