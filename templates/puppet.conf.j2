@@ -1,0 +1,11 @@
+[main]
+certname = {{ openvox_server_certname }}
+server = {{ openvox_server_certname }}
+environment = {{ openvox_environment }}
+runinterval = 30m
+
+[server]
+vardir = /opt/puppetlabs/server/data/puppetserver
+logdir = /var/log/puppetlabs/puppetserver
+rundir = /var/run/puppetlabs/puppetserver
+ssldir = /etc/puppetlabs/puppet/ssl
