@@ -6,7 +6,7 @@ on:
     branches:
       - main
       - master
-      - develop
+      - feature/multiplatform
 
   pull_request:
 
