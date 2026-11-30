@@ -3,92 +3,10 @@
   hosts: all
   become: true
 
-  tasks:
-    - name: Apply OpenVox Server role
-      block:
-        - name: Include OpenVox Server role
-          ansible.builtin.include_role:
-            name: openvox_server
-          vars:
-            openvox_server_certname: puppet
-            openvox_server_java_min_heap: "512m"
-            openvox_server_java_max_heap: "1024m"
-            openvox_manage_command_symlink: true
-
-      rescue:
-        - name: Get OpenVox Server systemd status
-          ansible.builtin.command:
-            argv:
-              - systemctl
-              - status
-              - puppetserver.service
-              - --no-pager
-              - --full
-          register: openvox_systemd_status
-          changed_when: false
-          failed_when: false
-
-        - name: Get OpenVox Server systemd journal
-          ansible.builtin.command:
-            argv:
-              - journalctl
-              - -u
-              - puppetserver.service
-              - -b
-              - --no-pager
-              - -n
-              - "200"
-          register: openvox_systemd_journal
-          changed_when: false
-          failed_when: false
-
-        - name: Get OpenVox Server application log
-          ansible.builtin.command:
-            argv:
-              - tail
-              - -n
-              - "200"
-              - /var/log/puppetlabs/puppetserver/puppetserver.log
-          register: openvox_application_log
-          changed_when: false
-          failed_when: false
-
-        - name: Get Java version
-          ansible.builtin.command:
-            cmd: java -version
-          register: openvox_java_version
-          changed_when: false
-          failed_when: false
-
-        - name: Get OpenVox JVM configuration
-          ansible.builtin.command:
-            cmd: cat /etc/sysconfig/puppetserver
-          register: openvox_jvm_config
-          changed_when: false
-          failed_when: false
-
-        - name: Print systemd status
-          ansible.builtin.debug:
-            var: openvox_systemd_status.stdout_lines
-
-        - name: Print systemd journal
-          ansible.builtin.debug:
-            var: openvox_systemd_journal.stdout_lines
-
-        - name: Print OpenVox application log
-          ansible.builtin.debug:
-            var: openvox_application_log.stdout_lines
-
-        - name: Print Java version
-          ansible.builtin.debug:
-            msg: "{{ openvox_java_version.stderr_lines }}"
-
-        - name: Print JVM configuration
-          ansible.builtin.debug:
-            var: openvox_jvm_config.stdout_lines
-
-        - name: Fail after collecting diagnostics
-          ansible.builtin.fail:
-            msg: >-
-              OpenVox Server failed to start.
-              See diagnostic output above.
+  roles:
+    - role: openvox_server
+      vars:
+        openvox_server_certname: puppet
+        openvox_server_java_min_heap: "512m"
+        openvox_server_java_max_heap: "1024m"
+        openvox_manage_command_symlink: true
