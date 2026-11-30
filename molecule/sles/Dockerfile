@@ -3,19 +3,19 @@ FROM registry.suse.com/bci/openjdk:21-sles15
 USER root
 ENV container=docker
 
-# Install systemd and the Python dependencies required by Ansible.
-# The base image already provides the SLES 15 OpenJDK 21 runtime.
+# SLES 15 keeps Python 3.6 as the system interpreter.
+# Install Python 3.11 for compatibility with current Ansible modules.
 RUN zypper --non-interactive install --no-recommends --auto-agree-with-licenses \
         systemd \
-        python3 \
-        python3-xml \
-        python3-rpm \
+        python311 \
         sudo \
         ca-certificates \
     && zypper clean --all \
     && rm -rf /var/log/lastlog /var/log/tallylog /var/log/zypper.log
 
-RUN rpm -q java-21-openjdk-headless
+# Fail the image build early if the expected interpreter is unavailable.
+RUN /usr/bin/python3.11 --version \
+    && rpm -q java-21-openjdk-headless
 
 VOLUME ["/sys/fs/cgroup"]
 STOPSIGNAL SIGRTMIN+3

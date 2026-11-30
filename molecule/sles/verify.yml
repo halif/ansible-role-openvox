@@ -4,20 +4,30 @@
   become: true
 
   tasks:
-    - name: Gather package facts
-      ansible.builtin.package_facts:
-        manager: auto
+    - name: Check OpenVox Server package
+      ansible.builtin.command:
+        cmd: rpm -q openvox-server
+      register: openvox_server_package
+      changed_when: false
+      failed_when: false
 
     - name: Verify OpenVox Server package
       ansible.builtin.assert:
         that:
-          - "'openvox-server' in ansible_facts.packages"
+          - openvox_server_package.rc == 0
         fail_msg: "OpenVox Server package is not installed"
+
+    - name: Check OpenVox Agent package dependency
+      ansible.builtin.command:
+        cmd: rpm -q openvox-agent
+      register: openvox_agent_package
+      changed_when: false
+      failed_when: false
 
     - name: Verify OpenVox Agent package dependency
       ansible.builtin.assert:
         that:
-          - "'openvox-agent' in ansible_facts.packages"
+          - openvox_agent_package.rc == 0
         fail_msg: "OpenVox Agent package is not installed"
 
     - name: Check generated OpenVox configuration
