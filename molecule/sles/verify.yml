@@ -1,0 +1,90 @@
+---
+- name: Verify
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Gather package facts
+      ansible.builtin.package_facts:
+        manager: auto
+
+    - name: Verify OpenVox Server package
+      ansible.builtin.assert:
+        that:
+          - "'openvox-server' in ansible_facts.packages"
+        fail_msg: "OpenVox Server package is not installed"
+
+    - name: Verify OpenVox Agent package dependency
+      ansible.builtin.assert:
+        that:
+          - "'openvox-agent' in ansible_facts.packages"
+        fail_msg: "OpenVox Agent package is not installed"
+
+    - name: Check generated OpenVox configuration
+      ansible.builtin.stat:
+        path: /etc/puppetlabs/puppet/puppet.conf
+      register: openvox_conf_stat
+
+    - name: Verify generated OpenVox configuration
+      ansible.builtin.assert:
+        that:
+          - openvox_conf_stat.stat.exists
+          - openvox_conf_stat.stat.isreg
+        fail_msg: "OpenVox puppet.conf was not created"
+
+    - name: Check OpenVox Server is enabled
+      ansible.builtin.command:
+        cmd: systemctl is-enabled puppetserver
+      register: openvox_server_enabled
+      changed_when: false
+      failed_when: false
+
+    - name: Check OpenVox Server is active
+      ansible.builtin.command:
+        cmd: systemctl is-active puppetserver
+      register: openvox_server_active
+      changed_when: false
+      failed_when: false
+
+    - name: Collect OpenVox Server diagnostics when inactive
+      when: openvox_server_active.stdout | trim != "active"
+      block:
+        - name: Get OpenVox Server service status
+          ansible.builtin.command:
+            cmd: systemctl status puppetserver --no-pager
+          register: openvox_server_status
+          changed_when: false
+          failed_when: false
+
+        - name: Get OpenVox Server journal
+          ansible.builtin.command:
+            cmd: journalctl -u puppetserver.service --no-pager -n 200
+          register: openvox_server_journal
+          changed_when: false
+          failed_when: false
+
+        - name: Print OpenVox Server service status
+          ansible.builtin.debug:
+            var: openvox_server_status.stdout_lines
+
+        - name: Print OpenVox Server journal
+          ansible.builtin.debug:
+            var: openvox_server_journal.stdout_lines
+
+    - name: Verify OpenVox Server service
+      ansible.builtin.assert:
+        that:
+          - openvox_server_enabled.stdout | trim == "enabled"
+          - openvox_server_active.stdout | trim == "active"
+        fail_msg: >-
+          OpenVox Server service is not enabled and active.
+          enabled={{ openvox_server_enabled.stdout | trim }},
+          active={{ openvox_server_active.stdout | trim }}
+
+    - name: Verify OpenVox Server listens on TCP port 8140
+      ansible.builtin.wait_for:
+        host: 127.0.0.1
+        port: 8140
+        state: started
+        timeout: 120
+        delay: 2
