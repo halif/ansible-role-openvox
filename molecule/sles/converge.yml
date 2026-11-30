@@ -1,0 +1,12 @@
+---
+- name: Converge
+  hosts: all
+  become: true
+
+  roles:
+    - role: openvox_server
+      vars:
+        openvox_server_certname: puppet
+        openvox_server_java_min_heap: "512m"
+        openvox_server_java_max_heap: "1024m"
+        openvox_manage_command_symlink: true

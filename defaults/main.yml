@@ -27,6 +27,8 @@ openvox_supported_el_major_versions:
   - "8"
   - "9"
   - "10"
+openvox_supported_sles_major_versions:
+  - "15"
 
 # OpenVox repositories
 openvox_apt_repository_url: "https://apt.voxpupuli.org"
@@ -39,6 +41,9 @@ openvox_apt_release_package_url: >-
 openvox_yum_release_package_url: >-
   {{ openvox_yum_repository_url }}/openvox{{ openvox_version }}-release-el-{{
   ansible_distribution_major_version }}.noarch.rpm
+openvox_suse_release_package_url: >-
+  {{ openvox_yum_repository_url }}/openvox{{ openvox_version }}-release-sles-{{
+  ansible_distribution_major_version }}.noarch.rpm
 openvox_release_package_path: >-
   /tmp/openvox{{ openvox_version }}-release-{{ ansible_distribution | lower }}{{
   ansible_distribution_version }}
@@ -47,12 +52,14 @@ openvox_release_package_path: >-
 openvox_manage_repository: true
 openvox_apt_update: true
 openvox_dnf_update: true
+openvox_zypper_update: true
 
 # OpenVox Server 9 requires Java 21 or 25.
 # Package names differ between Debian and RedHat families.
 openvox_java_package_names:
   Debian: "openjdk-21-jre-headless"
   RedHat: "java-21-openjdk-headless"
+  Suse: "java-21-openjdk-headless"
 # Set this variable to override the package selected for the detected OS family.
 openvox_java_package_name: ""
 
@@ -60,6 +67,7 @@ openvox_java_package_name: ""
 openvox_server_env_files:
   Debian: "/etc/default/puppetserver"
   RedHat: "/etc/sysconfig/puppetserver"
+  Suse: "/etc/sysconfig/puppetserver"
 openvox_server_env_file: ""
 
 # OpenVox Server JVM configuration.
@@ -72,11 +80,3 @@ openvox_server_java_extra_args: []
 openvox_manage_command_symlink: true
 openvox_command_symlink: "/usr/local/bin/puppet"
 openvox_command_path: "/opt/puppetlabs/bin/puppet"
-
-# OpenVox YUM repository GPG key
-openvox_yum_repository_gpg_key_url: >-
-  https://yum.voxpupuli.org/GPG-KEY-openvox.pub
-
-# Optional GPG key fingerprint validation.
-# Leave empty to trust the key downloaded from the repository URL.
-openvox_yum_repository_gpg_key_fingerprint: ""

@@ -1,0 +1,25 @@
+---
+- name: Install required SUSE packages
+  ansible.builtin.package:
+    name:
+      - ca-certificates
+      - python3-rpm
+      - python3-xml
+    state: present
+
+- name: Import OpenVox repository GPG key
+  ansible.builtin.rpm_key:
+    key: "{{ openvox_yum_repository_url }}/GPG-KEY-openvox.pub"
+    state: present
+    validate_certs: true
+
+- name: Install OpenVox SUSE repository package
+  ansible.builtin.package:
+    name: "{{ openvox_suse_release_package_url }}"
+    state: present
+
+- name: Refresh Zypper repository metadata
+  ansible.builtin.command:
+    cmd: zypper --non-interactive refresh
+  changed_when: false
+  when: openvox_zypper_update | bool

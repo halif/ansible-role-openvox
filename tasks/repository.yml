@@ -6,12 +6,16 @@
         (ansible_distribution == "Ubuntu" and
         ansible_distribution_release in openvox_supported_ubuntu_releases) or
         (ansible_os_family == "RedHat" and
-        ansible_distribution_major_version in openvox_supported_el_major_versions)
+        ansible_distribution_major_version in openvox_supported_el_major_versions) or
+        (ansible_os_family == "Suse" and
+        ansible_distribution == "SLES" and
+        ansible_distribution_major_version in openvox_supported_sles_major_versions)
     fail_msg: >-
       Unsupported operating system: {{ ansible_distribution }}
       {{ ansible_distribution_version }}.
-      Supported platforms are Ubuntu {{ openvox_supported_ubuntu_releases | join(', ') }}
-      and Enterprise Linux {{ openvox_supported_el_major_versions | join(', ') }}.
+      Supported platforms are Ubuntu {{ openvox_supported_ubuntu_releases | join(', ') }},
+      Enterprise Linux {{ openvox_supported_el_major_versions | join(', ') }},
+      and SLES {{ openvox_supported_sles_major_versions | join(', ') }}.
 
 - name: Configure OpenVox APT repository
   ansible.builtin.import_tasks: repository_apt.yml
@@ -20,3 +24,9 @@
 - name: Configure OpenVox YUM repository
   ansible.builtin.import_tasks: repository_yum.yml
   when: ansible_os_family == "RedHat"
+
+- name: Configure OpenVox SUSE repository
+  ansible.builtin.import_tasks: repository_suse.yml
+  when:
+    - ansible_os_family == "Suse"
+    - ansible_distribution == "SLES"
