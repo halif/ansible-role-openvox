@@ -5,7 +5,8 @@ galaxy_info:
 
   author: halif
   description: >-
-    Install and configure OpenVox Server 9 on supported Ubuntu and Enterprise Linux systems.
+    Install and configure OpenVox Server 9 on supported Ubuntu, Enterprise Linux,
+    and SUSE Linux Enterprise systems.
   company: ""
 
   license: MIT
@@ -23,6 +24,9 @@ galaxy_info:
         - "8"
         - "9"
         - "10"
+    - name: SLES
+      versions:
+        - "15"
 
   galaxy_tags:
     - openvox
@@ -33,5 +37,7 @@ galaxy_info:
     - ubuntu
     - redhat
     - rocky
+    - suse
+    - sles
 
 dependencies: []
